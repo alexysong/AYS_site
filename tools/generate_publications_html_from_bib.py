@@ -478,6 +478,7 @@ def sort_key(entry: dict[str, Any], entry_meta: dict[str, Any]) -> float:
 
     Default:
         Sort by publication year, descending.
+        Entries without a year appear first (e.g. those under review doesn't have a publication year)
 
     Optional YAML override:
         sortorder: 100
@@ -491,8 +492,13 @@ def sort_key(entry: dict[str, Any], entry_meta: dict[str, Any]) -> float:
         except (TypeError, ValueError):
             pass
 
+    year = clean_bib_text(entry.get("year", ""))
+
+    if not year:
+        return float("inf")
+
     try:
-        return float(clean_bib_text(entry.get("year", "0")))
+        return float(year)
     except (TypeError, ValueError):
         return 0.0
 
